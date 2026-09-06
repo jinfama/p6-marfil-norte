@@ -1,15 +1,22 @@
-# Basura de sistema / entornos — NUNCA versionar
-.venv/
-venv/
-__pycache__/
-node_modules/
+# Scripts de generación de datos (no desplegar)
+build/
+R/
+pruebas/
+_ul
+*.py
+
+# index.html es autocontenido (1,1 MB): la unica peticion local que hace es a si mismo.
+# Comprobado 2026-09-05 con Playwright: data/, js/ y css/ (4,3 MB) no los lee nadie.
+# Se quedan en OneDrive; simplemente no viajan al repo publico.
+data/
+js/
+css/
+
+# Segunda portada historica (EconHistory Hub). La entrada unica del visor es index.html.
+# Copia en C:/Work/scratch/checkpoint/visores_2026-09/web_maddison_backup/home.html.20260905.bak
+home.html
+
+# Sistema
 .DS_Store
 Thumbs.db
-
-# Conflictos de sincronización de OneDrive
-*-jinfama.*
-
-# Carpetas de build / datos intermedios regenerables (no inflar el historial)
-build/
-.cache/
-*.tmp
+desktop.ini
