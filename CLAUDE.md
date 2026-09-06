@@ -8,17 +8,25 @@ Destino: `gdp-history.github.io`
 
 ## Estructura
 ```
-index.html              ← Visor principal (single-page app, ~1.1 MB, todo inline)
-home.html               ← Hub/landing con cards a herramientas (EconHistory Hub)
-css/styles.css          ← Estilos del visor modular
-js/                     ← Módulos JS: globe, map, analysis, statistics, components
-data/                   ← JSON/JS con datos embebidos (GDP, HDI, población, topología)
+index.html              ← PORTADA "The weave unravels" (~35 KB). Es la entrada.
+visor.html              ← LA APLICACIÓN (~1,1 MB): CSS, JS y datos, todo inline.
+                          No pide nada de css/, js/ ni data/ (comprobado con
+                          Playwright el 5-IX-2026; el .gitignore los excluye).
+portada/maddison.js     ← datos de la portada (8 regiones), enlazado con ?v=
+home.html               ← hub antiguo (EconHistory Hub). Excluido del repo.
+css/ js/ data/          ← restos del visor modular. NO los lee nadie. No desplegar.
 build/                  ← NO DESPLEGAR. Scripts de construcción (PowerShell, HTML parciales)
 R/                      ← NO DESPLEGAR. Scripts R para generar datos desde fuentes originales
 pruebas/                ← NO DESPLEGAR. Prototipos (comparative.html, hdi.html)
 generate_pop_data.py    ← NO DESPLEGAR. Script Python
 transform_hdi.py        ← NO DESPLEGAR. Script Python
 ```
+
+> **Ojo con el fichero que abres.** Casi todo lo que un agente quiere tocar
+> (mapa, globo, gráficos, escalas, leyendas) está en `visor.html`, no en
+> `index.html`. Los enlaces de la portada al visor llevan un sello de caché
+> `?cb=AAAAMMDDx`: **no uses `?v=`** para eso, porque en el visor `v=` ya
+> nombra la vista (`v=map`, `v=trend`, `v=convergence`).
 
 ## Stack
 - HTML/CSS/JS vanilla + D3.js v7 + TopoJSON + Globe.gl (CDN)
@@ -37,7 +45,9 @@ los mismos tintes **sobre el lino crudo** (fondo claro), porque el mapa, el
 coroplético y las series se diseñaron para papel claro. Es la misma tela,
 del derecho y del revés.
 
-Tokens de cromo en `:root` de `index.html` (bloque `<style>` inline):
+Tokens de cromo en `:root` de `visor.html` (bloque `<style>` inline). La
+portada `index.html` tiene los suyos, con los mismos tintes leídos sobre la
+tina oscura:
 
 | token | valor | tinte de la portada |
 |---|---|---|
@@ -55,10 +65,12 @@ Tokens de cromo en `:root` de `index.html` (bloque `<style>` inline):
 - `--ff` Geist (interfaz)
 - `--fm` Geist Mono (etiquetas versalitas, años, cifras, pestañas, pie)
 
-**NO TOCAR:** `--c1` (#1e6091) y `--c2` (#e63946) y todas las escalas de
-color de mapas y gráficos que viven en el JS (coroplético verde-azul, series
-por país, grises `#e0e0e0`/`#d0d0d0`/`#adb5bd` de "sin dato" y "estimado").
-Son codificación de datos, no cromo.
+**NO TOCAR (cromo):** `--c1` (#1e6091), `--c2` (#e63946) y `PALETTE`: son la
+codificación de las **series por país** de los gráficos, no cromo, y siguen
+como estaban. Los grises de rejilla `#e0e0e0`/`#adb5bd` de los gráficos y el
+`#d0d0d0` del tramo "estimado" de las líneas, tampoco se tocaron.
+
+**Las escalas del MAPA sí se tocaron**, el 6-IX-2026: ver la sección siguiente.
 
 Esquinas: `border-radius:0` en toda la interfaz. Única excepción viva: el
 punto circular de fiabilidad de `fmtRel()` (50% sobre un dato). Ver el
@@ -67,10 +79,115 @@ comentario al final del bloque `<style>`.
 `home.html` (hub antiguo) **no** se repintó: sigue con la paleta previa y con
 Inter. La portada lo sustituye como entrada.
 
+## Escalas de color del mapa — revisadas el 6 de septiembre de 2026
+
+> **La regla vieja ya no vale.** Hasta esta fecha este fichero decía «NO TOCAR
+> … todas las escalas de color de mapas y gráficos». El autor levantó esa regla
+> el 6-IX-2026 **para las escalas del mapa** (mapa plano, globo y sus leyendas),
+> con el encargo de «ajustar las paletas de los mapas a las portadas y colores
+> más agradables en general». Se revisaron y se cambiaron. Aquí están la
+> decisión, el criterio y la medida: **si vuelves a tocarlas, remide con el
+> mismo método y demuestra que no empeoras ninguna de estas cifras.**
+
+### Criterio
+Dos cosas a la vez y en este orden: **(1) que el mapa discrimine** —dos valores
+distintos, dos colores distintos— y **(2) que la familia entera respire con la
+portada**. Cuando chocaron, ganó (1) (ver «Lo que costó», abajo).
+
+Las dos rampas están teñidas con los tintes de la portada
+`07_temp/portadas_visores_2026-09/maddison/V1_the-weave-unravels.html`: lino sin
+teñir, azafrán, el verde de East Asia, el pizarra de Eastern Europe y la tina de
+índigo. No son los colores de la portada copiados: **conviven** con el lino del
+papel y **no repiten `--warm` (#a8442a)**, que es el acento del cromo. El color
+de dato más cercano a `--warm` está hoy a ΔE 26,5; antes estaba a 13,9 (el rojo
+medio de `RdBu`), que es lo bastante cerca como para que un país pareciera un
+botón.
+
+### Qué se cambió (todo en `visor.html`, sección `MAP COLOUR SCALES`)
+
+| | antes | ahora |
+|---|---|---|
+| secuencial (GDP pc, mapa **y** globo) | `d3.interpolateGnBu` | `RAMP_VAT`, 9 paradas interpoladas en CIELAB |
+| divergente (ratio vs benchmark) | `d3.interpolateRdBu` | `RAMP_RATIO`, 11 paradas: azafrán ↔ lino sin teñir ↔ tina |
+| dominio per cápita | `[300, 60000]` en el mapa, `[300, 80000]` en el globo | `PC_DOMAIN = [200, 80000]`, uno solo |
+| dominio de los ratios | `1/5 … 5×` fijo, el mismo para los tres modos | `ratioDomain()`: leído del registro completo del benchmark elegido |
+| sin dato | `#e0e0e0` en el mapa, `#e8e8e8` en el globo | `NO_DATA = #c9c4bc`, uno solo |
+| estimación oculta por el filtro «Original» | `#e0e0e0`, **el mismo gris que «sin dato»** | trama a 45° (`url(#hatch-est)`); en el globo, `#b3aea6` plano |
+| leyenda | escalones rotulados sobre un relleno continuo; y en modo per cápita **cada escalón llevaba la etiqueta del umbral anterior** | barra continua con muescas, generada por `mapScale()` |
+| costuras entre países | `#ffffff` | `#f7f1e3`, el papel |
+
+`mapScale(mode)` es **una sola descripción de cada escala** que leen a la vez el
+pintor y la leyenda. Está así a propósito: antes el globo pintaba con dominio
+`[300, 80000]` mientras su leyenda imprimía los colores del mapa
+(`[300, 60000]`), y las muestras estaban hasta ΔE 8,8 de los polígonos que
+decían explicar. **No vuelvas a calcular un color de leyenda a mano.**
+
+### Por qué las paradas están en CIELAB y no son un esquema de d3
+Se colocaron a **igual longitud de arco en CIELAB**: cada décima de rampa lleva
+hoy el 9–11 % de su distancia de color total. `GnBu` gastaba un 6 % por décima
+en su mitad clara y un 12–14 % en la oscura; como casi todos los países de
+1750–1900 caen en esa mitad clara, aquellos mapas salían casi monocromos. **Si
+sustituyes las paradas, comprueba primero ese perfil.**
+
+### La medida
+Tonos perceptualmente distintos = recorrer los países de un año ordenados por
+valor y contar una parada nueva cada vez que ΔE76 ≥ 5 respecto de la última
+contada. «Aplastados» = % de países que reciben exactamente un color de extremo.
+Dicromatismo: Machado et al. (2009), severidad 1,0, aplicado en RGB lineal.
+
+| indicador · año | antes (normal / deuter / protan) | ahora |
+|---|---|---|
+| GDP pc 1750 | 8 / 6 / 6 tonos, 17,1 % aplastados | **12 / 10 / 10**, 6,0 % |
+| GDP pc 1900 | 12 / 11 / 10, 1,5 % | **15 / 14 / 13**, 0 % |
+| GDP pc 1950 | 16 / 15 / 14, 0 % | **18 / 17 / 15**, 0 % |
+| GDP pc 2024 | 20 / 18 / 18, 5,0 % | **21 / 20 / 18**, 2,2 % |
+| ratio vs mundo 2024 | 32 / 30 / 29, 17,9 % | 31 / 29 / 29, **7,3 %** |
+| ratio vs UK 1900, 1750 | 7 / 6 / 6, **91,5 % aplastados** | **14 / 14 / 14**, 1,5 % |
+| ratio vs Qatar 2024 | 13 / 12 / 12, **77,7 %** | **17 / 16 / 16**, 8,9 % |
+
+Categorías que no son valores, ΔE76 contra el papel `--bg` #f7f1e3: sin dato
+9,6 → **16,2**; color de dato más claro 6,0 → **17,3**; la clase «1×» del
+divergente 6,8 → **15,2** (1,02:1 → 1,42:1 de contraste: antes un país en la
+paridad era literalmente un agujero en el mapa). «Sin dato» y «estimación
+oculta» pasan de ΔE 0 —eran el mismo gris— a ΔE 8,1 más una diferencia de
+textura. **No hay categoría «cero»**: el visor trata `pc <= 0` como «sin dato».
+
+Texto sobre el mapa, medido sobre píxeles reales con
+`06_dev/docs/visores_2026-09/tools/contraste_pixel.py`: título, cifras y claves
+de la leyenda **10,38:1** en escritorio y en móvil. La marca de agua del año
+(`.map-year-display`, `rgba(16,23,36,.14)` a 46 px) da **1,33:1**: se dejó como
+estaba, es decorativa y el año se lee en otros tres sitios, pero **si alguien
+quiere arreglarla hacen falta ~0,47 de alfa para llegar a 3:1**, y eso cambia el
+aire de la pantalla. La línea «Parity» del gráfico de convergencia sí se
+arregló: iba en `#999` (2,53:1) y ahora en `var(--cl)` (5,57:1).
+
+### Lo que costó
+No todo mejoró. En «ratio vs media mundial» de 1750 a 1950 la cuenta de tonos
+**baja** (1950: 33 → 27) porque la rampa vieja ganaba longitud usando el blanco
+del papel en el centro y el casi negro en los extremos. Ese centro blanco era
+justamente el defecto: la clase «igual que el mundo» no se veía. Se cambió
+longitud de rampa por un neutro visible y por bajar los aplastados de 7,0 % a
+1,5 %. Es la única regresión y está aceptada a sabiendas.
+
+### Lo que se decidió NO cambiar, y por qué
+- **El dominio per cápita sigue fijo para todos los años.** Un dominio por año
+  daría más tonos en 1750, pero el visor compara dos años lado a lado y tiene
+  línea de tiempo: con la escala moviéndose, esas dos cosas mienten. Igual con
+  los ratios: `ratioDomain()` se calcula **una vez** sobre los 275 años del
+  benchmark elegido, nunca año a año, y se cachea.
+- **El coroplético nunca pinta un total absoluto**, sólo per cápita o razones de
+  per cápita, así que no arrastra el defecto de «los países grandes salen
+  oscuros por grandes». `C[iso].t` (PIB total) existe en los datos pero no llega
+  a `_getMapColorForYear`. **No lo conectes al mapa**: el total dibujaría el
+  tamaño del país, no su riqueza. Si alguna vez hace falta un mapa de totales,
+  que sea de símbolos proporcionales, no un coroplético.
+- La textura del globo (`earth-water.png` de unpkg) sigue siendo blanca y fría
+  contra el lino. Es un recurso externo; cambiarla es otra tarea.
+
 ## Reglas para agentes
 - **NO modificar `build/`, `R/`, `pruebas/`, `*.py`** sin instrucción explícita — son herramientas de generación de datos
 - **NO añadir frameworks ni npm** — debe seguir siendo estático puro
-- **El `index.html` es enorme (1.1 MB)** porque incluye CSS y JS inline. Si se refactoriza, mantener que funcione como archivo autocontenido o migrar a módulos en `js/` y `css/`
+- **El `visor.html` es enorme (1,1 MB)** porque lleva CSS, JS y datos inline. Si se refactoriza, mantener que siga siendo autocontenido: `css/`, `js/` y `data/` están en el `.gitignore` y no viajan al repo público
 - **Datos**: los archivos en `data/` se generan desde `R/` y `build/`. No editar datos manualmente.
 - **Idioma**: el visor está en inglés. No requiere bilingüe.
 

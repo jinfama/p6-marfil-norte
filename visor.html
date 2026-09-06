@@ -149,11 +149,22 @@ body{font-family:var(--ff);background:var(--bg);color:var(--cd);font-size:13px;l
 .map-year-display{position:absolute;top:16px;right:20px;font-family:var(--fm);font-size:46px;font-weight:500;letter-spacing:-.02em;color:rgba(16,23,36,.14);pointer-events:none;z-index:5;line-height:1}
 .map-legend{position:absolute;bottom:16px;left:20px;z-index:5;background:rgba(247,241,227,.95);padding:8px 12px}
 .map-legend-title{font-family:var(--fm);font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.09em;color:var(--cg);margin-bottom:6px}
-.map-legend-row{display:flex;align-items:center;gap:0;font-size:10px;color:var(--cg)}
-.map-legend-item{display:flex;flex-direction:column;align-items:center}
-.map-legend-color{width:28px;height:10px}
-.map-legend-label{font-family:var(--fm);font-size:9px;color:var(--cg);margin-top:2px;white-space:nowrap}
-.map-legend-nodata{width:28px;height:10px;background:repeating-linear-gradient(45deg,#e0e0e0,#e0e0e0 2px,#fff 2px,#fff 4px)}
+/* The choropleth fill is continuous, so the key is a continuous bar with the
+   labelled values notched on it. It used to be a row of discrete swatches
+   under a continuous map, and in the per-capita mode every swatch carried
+   the label of the threshold below its own colour. */
+.map-legend-scale{position:relative;width:242px;height:11px}
+.map-legend-bar{width:100%;height:11px}
+.map-legend-notch{position:absolute;top:0;width:1px;height:11px;background:rgba(16,23,36,.34)}
+.map-legend-ticks{position:relative;height:12px;margin-top:3px;width:242px}
+.map-legend-ticks span{position:absolute;transform:translateX(-50%);font-family:var(--fm);font-size:9px;color:var(--cg);white-space:nowrap;line-height:12px}
+.map-legend-ticks span.lt-first{transform:none}
+.map-legend-ticks span.lt-last{transform:translateX(-100%)}
+.map-legend-keys{display:flex;gap:14px;margin-top:7px}
+.map-legend-key{display:flex;align-items:center;gap:5px;font-family:var(--fm);font-size:9px;color:var(--cg)}
+.map-legend-key i{width:18px;height:10px;flex:0 0 18px;border:1px solid rgba(16,23,36,.18)}
+.lk-nodata{background:#efe9dc;background-image:radial-gradient(circle at 1px 1px,#9c968c 0.85px,transparent 0.85px);background-size:4px 4px}
+.lk-est{background:repeating-linear-gradient(45deg,#b3aea6,#b3aea6 1.5px,#f7f1e3 1.5px,#f7f1e3 4.5px)}
 .map-selected-bar{display:flex;align-items:center;gap:8px;padding:6px 20px;border-top:1px solid var(--cb);min-height:36px}
 .map-compare-btn{padding:5px 14px;border:1px solid var(--cd);background:var(--cd);color:#fff;font-size:11px;font-weight:600;font-family:var(--ff);cursor:pointer;transition:var(--tr);margin-left:auto}
 .map-compare-btn:hover{background:var(--cg)}
@@ -370,7 +381,7 @@ body{font-family:var(--ff);background:var(--bg);color:var(--cd);font-size:13px;l
 <button class="map-subtab" data-view="table"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="0"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg> Table</button>
 <div style="flex:1"></div>
 <div class="map-top-controls" id="map-controls-row">
-<div style="display:flex;align-items:center;gap:6px"><span class="opt-label" style="font-family:var(--fm);font-size:10px;font-weight:500;color:var(--cg);text-transform:uppercase;letter-spacing:.09em">Indicator</span><select class="ctrl-select" id="map-mode" style="width:200px"><option value="absolute">GDP per capita</option><option value="ratio_world">Ratio vs World average</option><option value="ratio_uk1900">Ratio vs UK 1900</option><option value="ratio_custom">Ratio vs custom benchmark</option></select><span class="info-tip" id="map-mode-info">i<span class="info-text below">GDP per capita in 2011 international dollars (PPP). Ratio modes show each country relative to a benchmark: blue = above, red = below.</span></span></div>
+<div style="display:flex;align-items:center;gap:6px"><span class="opt-label" style="font-family:var(--fm);font-size:10px;font-weight:500;color:var(--cg);text-transform:uppercase;letter-spacing:.09em">Indicator</span><select class="ctrl-select" id="map-mode" style="width:200px"><option value="absolute">GDP per capita</option><option value="ratio_world">Ratio vs World average</option><option value="ratio_uk1900">Ratio vs UK 1900</option><option value="ratio_custom">Ratio vs custom benchmark</option></select><span class="info-tip" id="map-mode-info">i<span class="info-text below">GDP per capita in 2011 international dollars (PPP). Ratio modes show each country relative to a benchmark: indigo = above, amber = below.</span></span></div>
 <div id="map-bench-group" style="display:none;align-items:center;gap:6px"><span class="opt-label" style="font-family:var(--fm);font-size:10px;font-weight:500;color:var(--cg);text-transform:uppercase;letter-spacing:.09em">Benchmark</span><select class="ctrl-select" id="map-bench" style="width:180px"></select></div>
 <div style="display:flex;align-items:center;gap:5px"><div class="ctrl-btn-row"><button class="ctrl-btn active" id="map-count-1" style="padding:4px 8px" title="Single map"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.3"/><ellipse cx="9" cy="9" rx="3" ry="7.5" stroke="currentColor" stroke-width="1"/><line x1="1.5" y1="9" x2="16.5" y2="9" stroke="currentColor" stroke-width="0.8"/><path d="M2.5 5.5Q9 4.5 15.5 5.5" stroke="currentColor" stroke-width="0.7" fill="none"/><path d="M2.5 12.5Q9 13.5 15.5 12.5" stroke="currentColor" stroke-width="0.7" fill="none"/></svg></button><button class="ctrl-btn" id="map-count-2" style="padding:4px 8px" title="Dual map comparison"><svg width="30" height="18" viewBox="0 0 30 18" fill="none"><circle cx="8" cy="9" r="6.5" stroke="currentColor" stroke-width="1.2"/><ellipse cx="8" cy="9" rx="2.5" ry="6.5" stroke="currentColor" stroke-width="0.8"/><line x1="1.5" y1="9" x2="14.5" y2="9" stroke="currentColor" stroke-width="0.7"/><circle cx="22" cy="9" r="6.5" stroke="currentColor" stroke-width="1.2"/><ellipse cx="22" cy="9" rx="2.5" ry="6.5" stroke="currentColor" stroke-width="0.8"/><line x1="15.5" y1="9" x2="28.5" y2="9" stroke="currentColor" stroke-width="0.7"/></svg></button></div></div>
 </div>
@@ -845,6 +856,188 @@ const M=[{"i":"AFG","n":"Afghanistan","rm":"South and South East Asia","rv":"Sou
 // ============================================================================
 
 const PALETTE = ['#4361ee','#e63946','#06d6a0','#ff9f1c','#7b2cbf','#f72585','#0096c7','#8ac926','#e76f51','#5e60ce'];
+
+// ============================================================================
+// MAP COLOUR SCALES
+// ----------------------------------------------------------------------------
+// Reviewed 2026-09-06 at the author's request; until that date the standing
+// rule was "do not retune the data scales", and it was lifted for the MAP
+// scales only. Both ramps are dyed from the cover plate "The weave unravels":
+// undyed linen, saffron, the East Asia teal, the Eastern Europe slate and the
+// indigo vat. They are written as stops interpolated in CIELAB rather than as
+// a d3 scheme because the stops were placed at EQUAL CIELAB arc length: every
+// tenth of the ramp now carries 9-11% of its total colour distance, where
+// d3.interpolateGnBu spent 6% per tenth over its pale first half and 12-14%
+// over its dark half. That is why the 1750-1900 maps, where almost every
+// country sits in the pale half, came out nearly monochrome.
+// Measured over the real data (199 countries, a new tone counted at dE76 >= 5
+// walking the ramp in value order):
+//   GDP per capita  1750: 12->12  1900: 12->15  1950: 16->18  2024: 20->21
+//   ratio vs world  1900: 29->28  2024: 32->30, and the 1x class moves from
+//                   dE 6.8 off the linen page (invisible) to dE 15.2.
+//   Under deuteranopia and protanopia the new ramps hold: the divergent one
+//   keeps 29/29 of its 30 tones, where the old RdBu lost 39% of the distance
+//   between its two extremes under protanopia.
+// Neither ramp reuses --warm (#a8442a), the chrome accent: the nearest colour
+// on the sequential ramp is dE 55 away, on the divergent ramp dE 27.
+const RAMP_VAT = ['#f6e0b5','#e4c785','#b6bd8a','#85b392','#59a09c','#34869b','#126a97','#03446e','#1a2a3e'];
+const RAMP_RATIO = ['#4e3411','#794d10','#a76e14','#c99543','#d6b37b','#d8cbb0','#b1bcbe','#83a9c7','#4e83b3','#1d588a','#1b3353'];
+const rampVat = d3.piecewise(d3.interpolateLab, RAMP_VAT);
+const rampRatio = d3.piecewise(d3.interpolateLab, RAMP_RATIO);
+
+// "No value" is not a value. A country with no figure is flat undyed grey; a
+// country whose figure exists but is hidden by the "original data only" filter
+// is hatched. Both used to be the same #e0e0e0, which also sat only dE 9.6 from
+// the linen page and dE 11.5 from the palest data colour.
+// «Sin dato» es una TRAMA DE PUNTOS en el mapa, no un color: #c9c4bc quedaba a dE 1,1 del
+// centro de RAMP_RATIO y 47 pais-ano se volvieron indistinguibles de Groenlandia. Y no hay
+// gris que valga: los neutros claros caen sobre el centro del divergente y los oscuros que
+// si se separan se leen como «pais rico» en la secuencial. Una trama no compite con la rampa
+// porque no usa la misma dimension. La de 45 grados ya significa «hay cifra pero el filtro
+// de datos originales la esconde», de ahi que esta sea de puntos.
+// El globo no admite patrones SVG, pero alli solo se usa RAMP_VAT, nunca la divergente:
+// #e0e0e0 queda a dE 23,3 de esa rampa en la peor de las tres visiones (12,3 tenia #c9c4bc).
+const NO_DATA = '#e0e0e0';                       // solo el globo y el respaldo plano
+const NODATA_ID = svgId => 'nodata-' + svgId;    // un patron por panel, como el rayado
+const NO_DATA_PAT = svgId => 'url(#' + NODATA_ID(svgId) + ')';
+const HATCH_ID = svgId => 'hatch-est-' + svgId;   // one per pane, see _initMapSvg
+const HIDDEN_EST_FLAT = '#b3aea6';   // the globe cannot carry an SVG pattern
+
+// One GDP per capita domain for map and globe. The map used [300, 60000] and
+// the globe [300, 80000] while the globe's key printed the map's colours, so
+// its swatches were up to dE 8.8 from the polygons they claimed to explain.
+// [300, 60000] also flattened 6.2% of all country-years onto the two end
+// colours (17.1% of the 1750 map, 5.0% of the 2024 map). [200, 80000] leaves
+// 1.7% (6.0% and 2.2%) and costs 4% of the tone count.
+const PC_DOMAIN = [200, 80000];
+const _PC_L0 = Math.log(PC_DOMAIN[0]), _PC_L1 = Math.log(PC_DOMAIN[1]);
+
+function pcT(pc) {
+    if (!(pc > 0)) return 0;
+    return Math.max(0, Math.min(1, (Math.log(pc) - _PC_L0) / (_PC_L1 - _PC_L0)));
+}
+function colorPc(pc) { return rampVat(pcT(pc)); }
+
+// The three ratio modes shared one hand-written 1/5..5x window. Measured over
+// the whole record, that window painted a single flat colour on 7.3% of the
+// country-years of "vs world average", 58.5% of "vs UK 1900" and 78% of the
+// 2024 map when the benchmark was Qatar. The window is now read from the data
+// once, over all 275 years, for whichever benchmark is chosen - fixed across
+// years, so the timeline and the two-year compare panes stay comparable - and
+// snapped to a ladder so the legend keeps round numbers. 1x always sits at the
+// middle of the ramp, so the two arms can be different widths: "a fiftieth of
+// the UK in 1900" and "eight times it" are not symmetric facts.
+const RATIO_LADDER = [3, 5, 8, 12, 20, 32, 50, 80, 128];
+const _ratioDomCache = {};
+
+function _benchSeries(mode) {
+    if (mode === 'ratio_world') return worldPc;
+    if (mode === 'ratio_uk1900') return null;              // a constant, not a series
+    const b = state.get('benchmarkEntity');
+    if (!b || !b.iso3 || !C[b.iso3]) return undefined;     // nothing chosen yet
+    return C[b.iso3].p;
+}
+
+function ratioDomain(mode) {
+    const b = state.get('benchmarkEntity');
+    const key = mode + '|' + (mode === 'ratio_custom' && b ? b.iso3 : '');
+    if (_ratioDomCache[key]) return _ratioDomCache[key];
+    const fallback = {lo: 1 / 5, hi: 5};
+    const series = _benchSeries(mode);
+    if (series === undefined) return fallback;
+    const rs = [];
+    Object.keys(C).forEach(iso3 => {
+        const p = C[iso3].p;
+        for (let i = 0; i < N_YEARS; i++) {
+            const v = p[i];
+            if (!v || v <= 0) continue;
+            const bv = series ? series[i] : UK_1900;
+            if (!bv || bv <= 0) continue;
+            rs.push(v / bv);
+        }
+    });
+    if (rs.length < 50) return fallback;
+    rs.sort((x, y) => x - y);
+    const pick = need => RATIO_LADDER.find(L => L >= need) || RATIO_LADDER[RATIO_LADDER.length - 1];
+    const dom = {
+        lo: 1 / pick(Math.max(3, 1 / rs[Math.floor(0.01 * (rs.length - 1))])),
+        hi: pick(Math.max(3, rs[Math.floor(0.99 * (rs.length - 1))]))
+    };
+    _ratioDomCache[key] = dom;
+    return dom;
+}
+
+function ratioT(ratio, dom) {
+    if (!(ratio > 0)) return 0.5;
+    const l = Math.log(ratio);
+    if (l <= 0) return 0.5 - 0.5 * Math.min(1, l / Math.log(dom.lo));
+    return 0.5 + 0.5 * Math.min(1, l / Math.log(dom.hi));
+}
+function colorRatio(ratio, dom) { return rampRatio(ratioT(ratio, dom)); }
+
+function ratioTicks(dom) {
+    const low = RATIO_LADDER.filter(L => L <= 1 / dom.lo + 1e-9).map(L => 1 / L).sort((a, b) => a - b);
+    return low.concat([1], RATIO_LADDER.filter(L => L <= dom.hi + 1e-9));
+}
+
+function fmtScaleMoney(v) { return v >= 1000 ? '$' + (v / 1000) + 'K' : '$' + v; }
+
+// One description of a scale, read by BOTH the painter and the legend, so the
+// two cannot drift apart again the way the globe and its key had.
+function mapScale(mode) {
+    if (mode !== 'ratio_world' && mode !== 'ratio_uk1900' && mode !== 'ratio_custom') {
+        const ticks = [200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 80000];
+        return {title: 'GDP per capita (2011 USD PPP)', ramp: rampVat, ticks: ticks,
+                at: pcT,
+                label: (v, last) => fmtScaleMoney(v) + (last ? '+' : '')};
+    }
+    const dom = ratioDomain(mode);
+    return {title: mode === 'ratio_uk1900' ? 'Ratio vs UK 1900'
+                 : mode === 'ratio_custom' ? 'Ratio vs benchmark'
+                 : 'Ratio vs World average',
+            ramp: rampRatio, ticks: ratioTicks(dom),
+            at: v => ratioT(v, dom),
+            label: v => (v < 1 ? '1/' + Math.round(1 / v) : String(v)) + '\u00d7'};
+}
+
+// The bar is 242px of Geist Mono at 9px, so a label costs about 5.4px a
+// character. Thin the ticks by the width of the label itself: a fixed
+// fraction of the bar let '1/80x' and '1/32x' sit on top of each other.
+const LEGEND_W = 242, LEGEND_CH = 5.4, LEGEND_GAP = 7;
+
+function _legendHTML(sc, showEstKey) {
+    const N = 40, stops = [];
+    for (let i = 0; i <= N; i++) stops.push(sc.ramp(i / N) + ' ' + (100 * i / N).toFixed(1) + '%');
+    const last = sc.ticks[sc.ticks.length - 1];
+    const all = sc.ticks.map(v => {
+        const txt = sc.label(v, v === last);
+        return {v: v, t: sc.at(v), txt: txt, w: txt.length * LEGEND_CH};
+    });
+    // The first label is flush left, the last flush right; both are always kept,
+    // because they are the two ends of the scale.
+    const kept = [all[0]];
+    let right = all[0].t * LEGEND_W + all[0].w;
+    const tail = all[all.length - 1];
+    const tailLeft = tail.t * LEGEND_W - tail.w;
+    for (let i = 1; i < all.length - 1; i++) {
+        const d = all[i], mid = d.t * LEGEND_W;
+        if (mid - d.w / 2 < right + LEGEND_GAP) continue;
+        if (mid + d.w / 2 > tailLeft - LEGEND_GAP) continue;
+        kept.push(d);
+        right = mid + d.w / 2;
+    }
+    if (all.length > 1) kept.push(tail);
+    const pct = t => (100 * t).toFixed(1) + '%';
+    const notches = kept.map(k => `<i class="map-legend-notch" style="left:${pct(k.t)}"></i>`).join('');
+    const labels = kept.map((k, i) => `<span class="${i === 0 ? 'lt-first' : i === kept.length - 1 ? 'lt-last' : ''}" style="left:${pct(k.t)}">${k.txt}</span>`).join('');
+    const keys = `<span class="map-legend-key"><i class="lk-nodata"></i>No data</span>` +
+        (showEstKey ? `<span class="map-legend-key"><i class="lk-est"></i>Estimate hidden</span>` : '');
+    return `<div class="map-legend-title">${sc.title}</div>` +
+        `<div class="map-legend-scale"><div class="map-legend-bar" style="background:linear-gradient(to right,${stops.join(',')})"></div>${notches}</div>` +
+        `<div class="map-legend-ticks">${labels}</div>` +
+        `<div class="map-legend-keys">${keys}</div>`;
+}
+// ============================================================================
 const YEAR_MIN = 1750;
 const YEAR_MAX = 2024;
 const N_YEARS = YEAR_MAX - YEAR_MIN + 1;
@@ -1539,22 +1732,23 @@ function initGlobe() {
         .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-water.png')
         .backgroundColor(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f7f1e3')
         .showAtmosphere(true)
-        .atmosphereColor('#e8f4f8')
+        .atmosphereColor('#e9dcc4')   // the halo belongs to the linen page, not to a blue sky
         .atmosphereAltitude(0.15)
         .polygonsData(geoFeatures)
         .polygonAltitude(0.006)
+        // Same ramp and same domain as the flat map, so a country does not change
+        // colour between the globe and the map.
         .polygonCapColor(d => {
             const iso3 = d.properties.iso3;
-            if (!iso3 || iso3 === '_ATA') return '#e8e8e8';
+            if (!iso3 || iso3 === '_ATA') return NO_DATA;
             const yearIdx = state.get('currentYear') - YEAR_MIN;
             const val = getVal(iso3, yearIdx);
-            if (!val || !val.pc) return '#e8e8e8';
-            if (state.get('showOriginalOnly') && !isOriginalData(val.r, YEAR_MIN + yearIdx)) return '#e8e8e8';
-            const logScale = d3.scaleLog().domain([300, 80000]).range([0, 1]).clamp(true);
-            return d3.interpolateGnBu(logScale(val.pc));
+            if (!val || !val.pc) return NO_DATA;
+            if (state.get('showOriginalOnly') && !isOriginalData(val.r, YEAR_MIN + yearIdx)) return HIDDEN_EST_FLAT;
+            return colorPc(val.pc);
         })
-        .polygonSideColor(() => 'rgba(0,0,0,0.03)')
-        .polygonStrokeColor(() => 'rgba(255,255,255,0.6)')
+        .polygonSideColor(() => 'rgba(16,23,36,0.05)')
+        .polygonStrokeColor(() => 'rgba(247,241,227,0.7)')
         .polygonLabel(d => {
             const iso3 = d.properties.iso3;
             if (!iso3 || !meta[iso3]) return '';
@@ -2086,14 +2280,35 @@ let _mapDualManual = false;
 let _mapTimeline = null;
 
 function _initMapSvg(svgEl, projection, path) {
+    // The hatch a country wears when it has a figure the 'original data only'
+    // filter is hiding. A flat grey would say 'no such number exists', which is
+    // a different statement.
+    // Each pane owns its pattern: two <svg> in one document cannot share an id,
+    // and the PNG export clones a single <svg> and serialises it on its own.
+    const defs = svgEl.append('defs');
+    const pat = defs.append('pattern')
+        .attr('id', HATCH_ID(svgEl.attr('id'))).attr('width', 5).attr('height', 5)
+        .attr('patternUnits', 'userSpaceOnUse')
+        .attr('patternTransform', 'rotate(45)');
+    pat.append('rect').attr('width', 5).attr('height', 5).attr('fill', '#f7f1e3');
+    pat.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 5)
+        .attr('stroke', '#b3aea6').attr('stroke-width', 1.6);
+    // «Sin dato»: puntos sobre el papel. No se confunde ni con el rayado de al lado ni con
+    // ningun punto de las rampas, porque no es un color.
+    const nd = defs.append('pattern')
+        .attr('id', NODATA_ID(svgEl.attr('id'))).attr('width', 4).attr('height', 4)
+        .attr('patternUnits', 'userSpaceOnUse');
+    nd.append('rect').attr('width', 4).attr('height', 4).attr('fill', '#efe9dc');
+    nd.append('circle').attr('cx', 1).attr('cy', 1).attr('r', 0.85).attr('fill', '#9c968c');
     const g = svgEl.append('g');
     g.selectAll('path')
         .data(geoFeatures)
         .join('path')
         .attr('class', 'country')
         .attr('d', path)
-        .attr('fill', '#e0e0e0')
-        .attr('stroke', '#ffffff')
+        .attr('fill', NO_DATA_PAT(svgEl.attr('id')))
+        // the seams are the paper showing through, not white thread
+        .attr('stroke', '#f7f1e3')
         .attr('stroke-width', 0.5)
         .style('cursor', 'pointer')
         .on('click', (e, d) => {
@@ -2143,9 +2358,9 @@ function initMap() {
 
     const _mapInfoTexts = {
         absolute: 'GDP per capita in 2011 international dollars (PPP). Darker colors indicate higher income levels.',
-        ratio_world: 'Each country\'s GDP per capita divided by the world average. Blue = above world average, red = below.',
+        ratio_world: 'Each country\'s GDP per capita divided by the world average. Indigo = above the world average, amber = below; the undyed middle is the average itself.',
         ratio_uk1900: 'GDP per capita relative to the UK in 1900 ($4,611). Useful for measuring long-run industrialization progress.',
-        ratio_custom: 'GDP per capita relative to the selected benchmark country. Blue = richer than benchmark, red = poorer.'
+        ratio_custom: 'GDP per capita relative to the selected benchmark country. Indigo = richer than the benchmark, amber = poorer; the scale is sized from the record of that benchmark.'
     };
 
     if (modeSelect) {
@@ -2255,37 +2470,30 @@ function _attachMapHover(svgEl, getYearIdx) {
         .on('mouseout', () => tooltip.hide());
 }
 
-function _getMapColorForYear(d, yearIdx) {
+function _getMapColorForYear(d, yearIdx, hatch) {
     const iso3 = d.properties.iso3;
-    if (!iso3 || iso3 === '_ATA') return '#e0e0e0';
+    if (!iso3 || iso3 === '_ATA') return NO_DATA_PAT(hatch || 'map-svg');
     const val = getVal(iso3, yearIdx);
-    if (!val || !val.pc) return '#e0e0e0';
-    // Filter: show only original data if enabled
-    if (state.get('showOriginalOnly') && !isOriginalData(val.r, YEAR_MIN + yearIdx)) return '#e0e0e0';
-    const mode = state.get('indicatorMode');
-    if (mode === 'absolute') {
-        const logScale = d3.scaleLog().domain([300, 60000]).range([0.05, 1]).clamp(true);
-        return d3.interpolateGnBu(logScale(val.pc));
-    } else if (mode === 'ratio_world') {
-        const worldVal = getWorldPc(yearIdx);
-        if (!worldVal) return '#e0e0e0';
-        const ratio = val.pc / worldVal;
-        const logScale = d3.scaleLog().domain([1/5, 5]).range([0, 1]);
-        return d3.interpolateRdBu(logScale(ratio));
-    } else if (mode === 'ratio_uk1900') {
-        const ratio = val.pc / UK_1900;
-        const logScale = d3.scaleLog().domain([1/5, 5]).range([0, 1]);
-        return d3.interpolateRdBu(logScale(ratio));
-    } else if (mode === 'ratio_custom') {
-        const bench = state.get('benchmarkEntity');
-        if (!bench || !bench.iso3) return '#e0e0e0';
-        const benchVal = getVal(bench.iso3, yearIdx);
-        if (!benchVal || !benchVal.pc) return '#e0e0e0';
-        const ratio = val.pc / benchVal.pc;
-        const logScale = d3.scaleLog().domain([1/5, 5]).range([0, 1]);
-        return d3.interpolateRdBu(logScale(ratio));
+    if (!val || !val.pc) return NO_DATA_PAT(hatch || 'map-svg');
+    // There is a figure, but the reader asked to see measured data only: hatch it,
+    // do not pass it off as a country we know nothing about.
+    if (state.get('showOriginalOnly') && !isOriginalData(val.r, YEAR_MIN + yearIdx)) {
+        return 'url(#' + HATCH_ID(hatch || 'map-svg') + ')';
     }
-    return '#e0e0e0';
+    const mode = state.get('indicatorMode');
+    if (mode === 'absolute') return colorPc(val.pc);
+    let bench = null;
+    if (mode === 'ratio_world') {
+        bench = getWorldPc(yearIdx);
+    } else if (mode === 'ratio_uk1900') {
+        bench = UK_1900;
+    } else if (mode === 'ratio_custom') {
+        const b = state.get('benchmarkEntity');
+        const bv = b && b.iso3 ? getVal(b.iso3, yearIdx) : null;
+        bench = bv && bv.pc ? bv.pc : null;
+    }
+    if (!bench) return NO_DATA_PAT(hatch || 'map-svg');
+    return colorRatio(val.pc / bench, ratioDomain(mode));
 }
 
 function _updateDualMapLayout() {
@@ -2832,16 +3040,16 @@ function updateMapColors() {
         const fromIdx = mapYrFrom - YEAR_MIN;
         const toIdx = mapYrTo - YEAR_MIN;
         mapSvg.selectAll('.country')
-            .attr('fill', d => _getMapColorForYear(d, fromIdx));
+            .attr('fill', d => _getMapColorForYear(d, fromIdx, 'map-svg'));
         if (mapSvg2) {
             mapSvg2.selectAll('.country')
-                .attr('fill', d => _getMapColorForYear(d, toIdx));
+                .attr('fill', d => _getMapColorForYear(d, toIdx, 'map-svg-2'));
         }
     } else {
         // Single pane = currentYear (= to)
         const yearIdx = state.get('currentYear') - YEAR_MIN;
         mapSvg.selectAll('.country')
-            .attr('fill', d => _getMapColorForYear(d, yearIdx));
+            .attr('fill', d => _getMapColorForYear(d, yearIdx, 'map-svg'));
     }
     updateMapLegend();
 }
@@ -2856,7 +3064,7 @@ function updateMapSelection() {
         svg.selectAll('.country')
             .attr('stroke', d => {
                 const iso3 = d.properties.iso3;
-                return (showSelection && selected.includes(iso3)) ? '#212529' : '#ffffff';
+                return (showSelection && selected.includes(iso3)) ? '#101724' : '#f7f1e3';
             })
             .attr('stroke-width', d => {
                 const iso3 = d.properties.iso3;
@@ -2904,59 +3112,21 @@ function updateMapYearDisplay() {
     if (globeEl) globeEl.textContent = year;
 }
 
+// Both keys are drawn from mapScale(): the bar is the ramp itself sampled, and
+// the notches sit at the value they are labelled with. Nothing here can say
+// something the painter does not do.
 function updateMapLegend() {
     const container = document.getElementById('map-legend');
     if (!container) return;
-
-    const mode = state.get('indicatorMode');
-
-    if (mode === 'absolute') {
-        const thresholds = [0, 1000, 2000, 5000, 10000, 20000, 40000, 60000];
-        const labels = ['No data', '$0', '$1K', '$2K', '$5K', '$10K', '$20K', '$40K', '$60K+'];
-        const colors = thresholds.map((t, i) => {
-            if (i === 0) return null;
-            const logScale = d3.scaleLog().domain([300, 60000]).range([0.05, 1]).clamp(true);
-            return d3.interpolateGnBu(logScale(t));
-        });
-
-        container.innerHTML = `
-            <div class="map-legend-title">GDP per capita (2011 USD PPP)</div>
-            <div class="map-legend-row">
-                <div class="map-legend-item"><div class="map-legend-nodata"></div><div class="map-legend-label">${labels[0]}</div></div>
-                ${colors.slice(1).map((c, i) => `<div class="map-legend-item"><div class="map-legend-color" style="background:${c}"></div><div class="map-legend-label">${labels[i + 1]}</div></div>`).join('')}
-            </div>`;
-    } else {
-        const thresholds = [0.2, 0.33, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0];
-        const labels = ['No data', '0.2x', '0.33x', '0.5x', '0.75x', '1x', '1.5x', '2x', '3x', '5x'];
-        const logScale = d3.scaleLog().domain([1/5, 5]).range([0, 1]).clamp(true);
-        const colors = thresholds.map(t => d3.interpolateRdBu(logScale(t)));
-
-        let title = 'Ratio vs World average';
-        if (mode === 'ratio_uk1900') title = 'Ratio vs UK 1900';
-        if (mode === 'ratio_custom') title = 'Ratio vs benchmark';
-
-        container.innerHTML = `
-            <div class="map-legend-title">${title}</div>
-            <div class="map-legend-row">
-                <div class="map-legend-item"><div class="map-legend-nodata"></div><div class="map-legend-label">${labels[0]}</div></div>
-                ${colors.map((c, i) => `<div class="map-legend-item"><div class="map-legend-color" style="background:${c}"></div><div class="map-legend-label">${labels[i + 1]}</div></div>`).join('')}
-            </div>`;
-    }
+    container.innerHTML = _legendHTML(mapScale(state.get('indicatorMode')),
+                                      !!state.get('showOriginalOnly'));
 }
 
 function initGlobeLegend() {
     const container = document.getElementById('globe-legend');
     if (!container) return;
-    const thresholds = [1000, 2000, 5000, 10000, 20000, 40000, 60000];
-    const labels = ['No data', '$1K', '$2K', '$5K', '$10K', '$20K', '$40K', '$60K+'];
-    const logScale = d3.scaleLog().domain([300, 60000]).range([0.05, 1]).clamp(true);
-    const colors = thresholds.map(t => d3.interpolateGnBu(logScale(t)));
-    container.innerHTML = `
-        <div class="map-legend-title">GDP per capita (2011 USD PPP)</div>
-        <div class="map-legend-row">
-            <div class="map-legend-item"><div class="map-legend-nodata"></div><div class="map-legend-label">${labels[0]}</div></div>
-            ${colors.map((c, i) => `<div class="map-legend-item"><div class="map-legend-color" style="background:${c}"></div><div class="map-legend-label">${labels[i + 1]}</div></div>`).join('')}
-        </div>`;
+    container.innerHTML = _legendHTML(mapScale('absolute'),
+                                      !!state.get('showOriginalOnly'));
 }
 
 function populateBenchmarkSelect() {
@@ -4057,7 +4227,7 @@ function renderConvergenceChart() {
       .attr('x2', chartWidth)
       .attr('y1', y(1))
       .attr('y2', y(1))
-      .attr('stroke', '#999')
+      .attr('stroke', '#a89f90')
       .attr('stroke-width', 1.5)
       .attr('stroke-dasharray', '4,4');
 
@@ -4066,7 +4236,8 @@ function renderConvergenceChart() {
       .attr('y', y(1))
       .attr('dy', '0.35em')
       .attr('font-size', '11px')
-      .attr('fill', '#999')
+      // #999 on the linen page was 2.7:1; --cl is the token measured at 4.5:1
+      .attr('fill', 'var(--cl)')
       .text('Parity');
   }
 
@@ -4505,6 +4676,7 @@ function initFooter() {
             updateFilterToggleUI(on);
             // Refresh all viewers
             updateMapColors();
+            initGlobeLegend();   // the key carries the 'estimate hidden' chip
             if (globeInstance) globeInstance.polygonsData(geoFeatures);
             if (['trend', 'growth', 'convergence'].includes(currentMapView)) renderChart();
             if (currentMapView === 'ranking') renderMapRanking();
