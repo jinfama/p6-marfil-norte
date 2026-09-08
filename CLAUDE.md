@@ -8,12 +8,19 @@ Destino: `gdp-history.github.io`
 
 ## Estructura
 ```
-index.html              ← PORTADA "The weave unravels" (~35 KB). Es la entrada.
+index.html              ← PORTADA V6 (8-IX-2026, ~52 KB): tejido de 8 regiones +
+                          mapa mundial por país, enlazados en tiempo (barra de
+                          tiempo) y espacio. Es la entrada. Contrato:
+                          06_dev/docs/visores_2026-09/PORTADAS_V6_BRIEF.md
 visor.html              ← LA APLICACIÓN (~1,1 MB): CSS, JS y datos, todo inline.
                           No pide nada de css/, js/ ni data/ (comprobado con
                           Playwright el 5-IX-2026; el .gitignore los excluye).
 portada/maddison.js     ← datos de la portada (8 regiones), enlazado con ?v=
-home.html               ← hub antiguo (EconHistory Hub). Excluido del repo.
+portada/maddison-countries.js ← PIB pc por país, rejilla de 5 años + 2019 (V6)
+portada/world-110m.js   ← TopoJSON 110m, solo `countries` (V6)
+build/portada_kit_v6.py ← genera los dos kits V6 desde data/ (no editar los kits a mano)
+home.html               ← YA NO EXISTE (hub antiguo; backups en
+                          C:/Work/scratch/checkpoint/visores_2026-09/web_maddison_backup/)
 css/ js/ data/          ← restos del visor modular. NO los lee nadie. No desplegar.
 build/                  ← NO DESPLEGAR. Scripts de construcción (PowerShell, HTML parciales)
 R/                      ← NO DESPLEGAR. Scripts R para generar datos desde fuentes originales
