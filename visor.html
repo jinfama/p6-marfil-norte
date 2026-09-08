@@ -10,26 +10,55 @@
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
 <style>
-/* Chrome palette: the dyes of the cover plate "The weave unravels"
-   (07_temp/portadas_visores_2026-09/maddison/V1_the-weave-unravels.html),
-   read on undyed linen instead of on the indigo vat, so cover and viewer
-   are cut from one cloth: linen paper, vat ink, madder accent, and saffron
-   only where the ground is dark (tooltips).
+/* Palette, 2026-09-08 (V7): THE INTERIOR WEARS THE COVER'S PALETTE.
+   The chrome (header, tabs, option bars, timelines, footer, country card,
+   loading screen) is the indigo vat of index.html, with its linen text,
+   saffron accent and hairline rules: the tokens below are copied from the
+   cover's :root. The plates (map, globe, charts, table, About) stay on
+   undyed linen paper, because the map ramps, the dotted "no data" and the
+   chart greys were measured against that paper on 6-7 September.
+   Mechanism: the working tokens (--bg --bgl --cb --cd --cg --cl --warm)
+   are PAPER on :root, and the chrome containers listed under CHROME flip
+   them to the vat, so every inline var(--cg) inside a dark bar recolours
+   itself. --onwarm is the text colour on a --warm block (white on madder
+   ink, vat on saffron).
    --c1 and --c2 stay put: they are the data blue and red used by the
    charts, the choropleth and the .cell-bar of the table, and those
    scales are not ours to retune. Only the frame changes. */
 :root{
  /* data encodings - not chrome, do not retune */
  --c1:#1e6091;--c2:#e63946;
- /* chrome: undyed linen paper, indigo-vat ink, madder lake, saffron */
+ /* the cover's cloth (index.html :root), read on the dark side: chrome */
+ --vat:#101724;--vat2:#16202F;--vat3:#1D2A3C;
+ --linen:#EDE4D2;--linen2:#CFC3AB;--muted:#8B93A3;
+ --hair:rgba(207,195,171,.20);--hair2:rgba(207,195,171,.34);
+ --madder:#E2664A;--saffron:#EBB44F;--bone:#D8CBB0;
+ /* the same dyes read on undyed linen: the paper of the plates */
+ --paper:#f7f1e3;--paper2:#ede4d2;--paper-b:#d3c8b1;
+ --ink:#101724;--ink2:#2c3950;--ink3:#57616f;--madder-ink:#a8442a;
+ /* working tokens: paper by default. Literal values on purpose: the PNG
+    export and globe.gl read them off :root with getPropertyValue. */
  --bg:#f7f1e3;--bgl:#ede4d2;--cb:#d3c8b1;
  --cd:#101724;--cg:#2c3950;--cl:#57616f;
- --warm:#a8442a;--warm-soft:#e8d9c2;--saffron:#ebb44f;
- --linen:#ede4d2;--linen2:#cfc3ab;
+ --warm:#a8442a;--onwarm:#fff;--warm-soft:#e8d9c2;
  --ff:Geist,'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
  --fd:Fraunces,'Bodoni MT',Didot,Georgia,serif;
  --fm:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
  --tr:all .2s ease}
+/* CHROME: these containers are the cover's vat. The working tokens flip so
+   that every rule and inline style written against them recolours itself. */
+.app-header,.app-footer,.loading-screen,.timeline-bar,.map-subtab-bar,.analysis-top-bar,.chart-options-bar,.map-ranking-controls,#map-view-ranking>div:first-child,.map-selected-bar,.country-profile{
+ --bg:var(--vat);--bgl:var(--vat2);--cb:var(--hair2);
+ --cd:var(--linen);--cg:var(--linen2);--cl:var(--muted);
+ --warm:var(--saffron);--onwarm:var(--vat);--warm-soft:var(--vat3);
+ color:var(--cd)}
+/* PAPER inset inside the dark country card: the four small charts keep
+   their linen, their ink axes and their measured greys. */
+.profile-chart-section{
+ --bg:var(--paper);--bgl:var(--paper2);--cb:var(--paper-b);
+ --cd:var(--ink);--cg:var(--ink2);--cl:var(--ink3);
+ --warm:var(--madder-ink);--onwarm:#fff;--warm-soft:#e8d9c2;
+ color:var(--cd);background:var(--bg)}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 body{font-family:var(--ff);background:var(--bg);color:var(--cd);font-size:13px;line-height:1.5;overflow:hidden;height:100vh;height:100dvh}
 .site-nav{display:flex;align-items:center;height:32px;min-height:32px;padding:0 20px;background:var(--bgl);border-bottom:1px solid var(--cb);gap:16px;z-index:200}
@@ -42,7 +71,7 @@ body{font-family:var(--ff);background:var(--bg);color:var(--cd);font-size:13px;l
 .app-logo span{font-family:var(--fm);color:var(--cl);font-weight:400;margin-left:8px;font-size:11px;letter-spacing:.04em}
 .tab-nav{display:flex;gap:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .tab-nav::-webkit-scrollbar{display:none}
-.tab-btn{padding:0 18px;height:52px;border:none;background:transparent;color:var(--cl);font-size:11px;font-weight:500;font-family:var(--fm);cursor:pointer;transition:var(--tr);text-transform:uppercase;letter-spacing:.1em;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0}
+.tab-btn{padding:0 18px;height:52px;border:none;background:transparent;color:var(--cl);font-size:12px;font-weight:500;font-family:var(--fm);cursor:pointer;transition:var(--tr);text-transform:uppercase;letter-spacing:.11em;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0}
 .tab-btn:hover{color:var(--cg)}
 .tab-btn.active{color:var(--cd);border-bottom-color:var(--warm)}
 .header-actions{display:flex;gap:6px}
@@ -61,13 +90,13 @@ body{font-family:var(--ff);background:var(--bg);color:var(--cd);font-size:13px;l
 .loading-title{font-family:var(--fd);font-size:23px;font-weight:600;letter-spacing:-.012em;color:var(--cd);margin-bottom:8px}
 .loading-subtitle{font-size:13px;color:var(--cl);margin-bottom:30px}
 .loading-bar{width:200px;height:2px;background:var(--cb);position:relative;overflow:hidden}
-.loading-bar::after{content:'';position:absolute;left:-40%;width:40%;height:100%;background:var(--cd);animation:ls 1.2s ease-in-out infinite}
+.loading-bar::after{content:'';position:absolute;left:-40%;width:40%;height:100%;background:var(--saffron);animation:ls 1.2s ease-in-out infinite}
 @keyframes ls{0%{left:-40%}100%{left:100%}}
-.ctrl-btn{padding:0;min-width:42px;height:32px;border:none;background-color:var(--cl);color:#fff;border-radius:0;cursor:pointer;font-size:11px;font-weight:600;transition:var(--tr);text-align:center;display:flex;align-items:center;justify-content:center;font-family:var(--ff)}
-.ctrl-btn:hover{opacity:.8}
-.ctrl-btn.active{background-color:var(--cg)}
+.ctrl-btn{padding:0;min-width:42px;height:32px;border:1px solid var(--hair2);background-color:var(--vat2);color:var(--linen2);border-radius:0;cursor:pointer;font-size:11px;font-weight:600;transition:var(--tr);text-align:center;display:flex;align-items:center;justify-content:center;font-family:var(--ff)}
+.ctrl-btn:hover{color:var(--saffron);border-color:var(--saffron)}
+.ctrl-btn.active{background-color:var(--saffron);border-color:var(--saffron);color:var(--vat)}
 .ctrl-btn-row{display:flex;gap:3px}
-.ctrl-select{padding:6px 10px;border:1px solid var(--cb);border-radius:0;font-size:12px;font-family:var(--ff);background:var(--bg);color:var(--cd);cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2357616f'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+.ctrl-select{padding:6px 10px;border:1px solid var(--cb);border-radius:0;font-size:12px;font-family:var(--ff);background:var(--bg);color:var(--cd);cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23CFC3AB'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
 .ctrl-select:focus{outline:none;border-color:var(--cg)}
 .ctrl-input{padding:6px 10px;border:1px solid var(--cb);border-radius:0;font-size:12px;font-family:var(--ff);background:var(--bg);color:var(--cd)}
 .ctrl-input:focus{outline:none;border-color:var(--cg)}
@@ -91,17 +120,17 @@ body{font-family:var(--ff);background:var(--bg);color:var(--cd);font-size:13px;l
 .chip .chip-tag{font-family:var(--fm);font-size:9px;color:var(--cl);font-weight:500;text-transform:uppercase;letter-spacing:.08em}
 .chips-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .timeline-bar{display:flex;align-items:center;gap:10px;padding:8px 20px;border-top:1px solid var(--cb);background:var(--bg);min-height:44px}
-.tl-play{width:32px;height:32px;border:none;background:var(--cg);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--tr);flex-shrink:0}
-.tl-play:hover{background:var(--cd)}
+.tl-play{width:32px;height:32px;border:1px solid var(--hair2);background:var(--vat2);color:var(--linen);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--tr);flex-shrink:0}
+.tl-play:hover{color:var(--saffron);border-color:var(--saffron)}
 .tl-play svg{width:14px;height:14px}
 .tl-track{flex:1;height:24px;position:relative;cursor:pointer;display:flex;align-items:center}
 .tl-rail{position:absolute;left:0;right:0;height:2px;background:var(--cb)}
-.tl-progress{position:absolute;left:0;height:2px;background:var(--cd);pointer-events:none}
-.tl-handle{position:absolute;width:12px;height:12px;background:var(--cd);transform:translate(-50%,0);cursor:grab;z-index:2}
+.tl-progress{position:absolute;left:0;height:2px;background:var(--saffron);pointer-events:none}
+.tl-handle{position:absolute;width:12px;height:12px;background:var(--saffron);transform:translate(-50%,0);cursor:grab;z-index:2}
 .tl-handle:active{cursor:grabbing}
 .tl-year{font-family:var(--fm);font-size:13px;font-weight:600;color:var(--cd);min-width:44px;text-align:center;flex-shrink:0}
-.tl-speed{width:32px;height:32px;border:none;background:var(--cl);color:var(--linen);font-size:10px;font-weight:500;font-family:var(--fm);cursor:pointer;transition:var(--tr);flex-shrink:0;display:flex;align-items:center;justify-content:center}
-.tl-speed:hover{background:var(--cg)}
+.tl-speed{width:32px;height:32px;border:1px solid var(--hair2);background:var(--vat2);color:var(--linen2);font-size:10px;font-weight:500;font-family:var(--fm);cursor:pointer;transition:var(--tr);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.tl-speed:hover{color:var(--saffron);border-color:var(--saffron)}
 .globe-container{flex:1;position:relative;overflow:hidden}
 .globe-search{position:absolute;top:16px;left:16px;z-index:25;width:260px}
 .globe-search input{width:100%;padding:10px 14px 10px 36px;border:1px solid var(--cb);background:rgba(247,241,227,.95);font-size:13px;font-family:var(--ff);color:var(--cd);border-radius:0}
@@ -122,15 +151,15 @@ body{font-family:var(--ff);background:var(--bg);color:var(--cd);font-size:13px;l
 .profile-stat{padding:12px 16px;background:var(--bg)}
 .profile-stat-label{font-family:var(--fm);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--cl);font-weight:500}
 .profile-stat-value{font-family:var(--fm);font-size:17px;font-weight:500;letter-spacing:-.01em;color:var(--cd);margin-top:3px}
-.profile-chart-section{padding:16px 20px;border-bottom:1px solid var(--cb)}
+.profile-chart-section{padding:16px 20px;border-bottom:1px solid var(--cb);background:var(--bg)}
 .profile-chart-title{font-family:var(--fm);font-size:10px;font-weight:500;color:var(--cg);text-transform:uppercase;letter-spacing:.09em;margin-bottom:10px}
 .profile-chart{width:100%;height:140px}
 .profile-actions{padding:16px 20px;display:flex;gap:8px}
 .profile-action-btn{flex:1;padding:10px;border:1px solid var(--cb);background:var(--bg);color:var(--cd);font-size:12px;font-weight:600;font-family:var(--ff);cursor:pointer;transition:var(--tr);text-align:center}
 .profile-action-btn:hover{background:var(--bgl);border-color:var(--cg)}
-.profile-action-btn.primary{background:var(--cd);color:#fff;border-color:var(--cd)}
-.profile-action-btn.primary:hover{background:var(--cg)}
-.map-subtab-bar{display:flex;align-items:center;gap:0;padding:0 20px;border-bottom:1px solid var(--cb);min-height:44px;flex-wrap:wrap}
+.profile-action-btn.primary{background:var(--saffron);color:var(--vat);border-color:var(--saffron)}
+.profile-action-btn.primary:hover{background:var(--madder);color:var(--vat);border-color:var(--madder)}
+.map-subtab-bar{display:flex;align-items:center;gap:0;padding:0 20px;border-bottom:1px solid var(--cb);background:var(--bg);min-height:44px;flex-wrap:wrap}
 .map-subtab{display:flex;align-items:center;gap:5px;padding:0 14px;height:44px;border:none;background:transparent;color:var(--cl);font-size:12px;font-weight:600;font-family:var(--ff);cursor:pointer;transition:var(--tr);border-bottom:2px solid transparent}
 .map-subtab:hover{color:var(--cg)}
 .map-subtab.active{color:var(--cd);border-bottom-color:var(--warm)}
@@ -165,12 +194,12 @@ body{font-family:var(--ff);background:var(--bg);color:var(--cd);font-size:13px;l
 .map-legend-key i{width:18px;height:10px;flex:0 0 18px;border:1px solid rgba(16,23,36,.18)}
 .lk-nodata{background:#efe9dc;background-image:radial-gradient(circle at 1px 1px,#9c968c 0.85px,transparent 0.85px);background-size:4px 4px}
 .lk-est{background:repeating-linear-gradient(45deg,#b3aea6,#b3aea6 1.5px,#f7f1e3 1.5px,#f7f1e3 4.5px)}
-.map-selected-bar{display:flex;align-items:center;gap:8px;padding:6px 20px;border-top:1px solid var(--cb);min-height:36px}
-.map-compare-btn{padding:5px 14px;border:1px solid var(--cd);background:var(--cd);color:#fff;font-size:11px;font-weight:600;font-family:var(--ff);cursor:pointer;transition:var(--tr);margin-left:auto}
-.map-compare-btn:hover{background:var(--cg)}
+.map-selected-bar{display:flex;align-items:center;gap:8px;padding:6px 20px;border-top:1px solid var(--cb);background:var(--bg);min-height:36px}
+.map-compare-btn{padding:5px 14px;border:1px solid var(--saffron);background:var(--saffron);color:var(--vat);font-size:11px;font-weight:600;font-family:var(--ff);cursor:pointer;transition:var(--tr);margin-left:auto}
+.map-compare-btn:hover{background:var(--madder);border-color:var(--madder);color:var(--vat)}
 /* Analysis */
-.analysis-top-bar{display:flex;align-items:center;gap:10px;padding:8px 20px;border-bottom:1px solid var(--cb);flex-wrap:wrap}
-.chart-options-bar{display:flex;align-items:center;gap:14px;padding:8px 20px;border-bottom:1px solid var(--cb);flex-wrap:wrap;min-height:44px}
+.analysis-top-bar{display:flex;align-items:center;gap:10px;padding:8px 20px;border-bottom:1px solid var(--cb);background:var(--bg);flex-wrap:wrap}
+.chart-options-bar{display:flex;align-items:center;gap:14px;padding:8px 20px;border-bottom:1px solid var(--cb);background:var(--bg);flex-wrap:wrap;min-height:44px}
 .chart-options-bar .opt-group{display:flex;align-items:center;gap:5px}
 .chart-options-bar .opt-label{font-family:var(--fm);font-size:10px;font-weight:500;color:var(--cg);text-transform:uppercase;letter-spacing:.09em;white-space:nowrap}
 .analysis-chart-area{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 20px 8px}
@@ -186,11 +215,11 @@ body{font-family:var(--ff);background:var(--bg);color:var(--cd);font-size:13px;l
 .ac-item .ac-tag{font-family:var(--fm);font-size:9px;padding:1px 5px;background:var(--bgl);border:1px solid var(--cb);color:var(--cg);font-weight:500;text-transform:uppercase;letter-spacing:.08em}
 .info-tip{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:0;border:1px solid var(--cb);color:var(--cl);font-size:10px;font-weight:600;font-style:italic;font-family:var(--fd);cursor:help;position:relative;vertical-align:middle;margin-left:5px;flex-shrink:0;line-height:1}
 .info-tip:hover{color:var(--cd);border-color:var(--cg)}
-.info-tip .info-text{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--cd);color:var(--linen);font-size:11px;font-weight:400;font-style:normal;font-family:var(--ff);line-height:1.5;padding:8px 12px;border-radius:0;width:240px;white-space:normal;text-transform:none;letter-spacing:0;z-index:100;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.15)}
-.info-tip .info-text::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--cd)}
+.info-tip .info-text{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--vat);color:var(--linen);border:1px solid var(--hair2);font-size:11px;font-weight:400;font-style:normal;font-family:var(--ff);line-height:1.5;padding:8px 12px;border-radius:0;width:240px;white-space:normal;text-transform:none;letter-spacing:0;z-index:100;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.info-tip .info-text::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--vat)}
 .info-tip:hover .info-text{display:block}
 .info-tip .info-text.below{bottom:auto;top:calc(100% + 6px)}
-.info-tip .info-text.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--cd)}
+.info-tip .info-text.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--vat)}
 .grid-line{stroke:var(--cb);stroke-dasharray:3,3;stroke-width:.5}
 .axis text{font-family:var(--ff);font-size:10px;fill:var(--cg)}
 .axis .domain{stroke:var(--cb)}
@@ -201,9 +230,10 @@ body{font-family:var(--ff);background:var(--bg);color:var(--cd);font-size:13px;l
 .period-highlight{opacity:.12}
 .ugr-logo{display:inline-block;background:url(data:image/png;base64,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) center/contain no-repeat}
 .tl-handle-label{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-family:var(--fm);font-size:10px;font-weight:500;color:var(--cd);white-space:nowrap;pointer-events:none;margin-bottom:2px}
-.tl-range-fill{position:absolute;height:2px;background:var(--cd);pointer-events:none}
+.tl-range-fill{position:absolute;height:2px;background:var(--saffron);pointer-events:none}
 .map-year-overlay{position:absolute;bottom:40px;right:20px;font-family:var(--fm);font-size:46px;font-weight:500;letter-spacing:-.02em;color:rgba(16,23,36,.10);pointer-events:none;z-index:1;line-height:1}
-.profile-charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.profile-charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:10px 12px 14px;border:1px solid var(--hair2)}
+.profile-charts-grid .profile-chart-section:last-child{border-bottom:none}
 .profile-charts-grid .profile-chart-section{border-bottom:1px solid var(--cb);border-right:1px solid var(--cb);padding:10px 12px}
 .profile-charts-grid .profile-chart-section:nth-child(even){border-right:none}
 .profile-charts-grid .profile-chart{height:130px}
@@ -245,7 +275,8 @@ body{font-family:var(--ff);background:var(--bg);color:var(--cd);font-size:13px;l
 .tl-track,.tl-handle{touch-action:none}
 .tl-handle{width:18px;height:18px}
 .tl-handle::before{content:'';position:absolute;inset:-13px}
-.map-ranking-controls{flex-wrap:wrap;row-gap:6px}
+.map-ranking-controls{flex-wrap:wrap;row-gap:6px;background:var(--bg)}
+#map-view-ranking>div:first-child{background:var(--bg)}
 .profile-close{font-size:22px;line-height:1}
 .profile-reopen{position:absolute;left:12px;top:12px;z-index:22;display:none;align-items:center;height:36px;padding:0 14px;border:1px solid var(--cb);background:rgba(247,241,227,.95);color:var(--cg);font-family:var(--ff);font-size:12px;font-weight:600;letter-spacing:.3px;cursor:pointer}
 .profile-reopen:hover{color:var(--cd);border-color:var(--cg)}
@@ -419,7 +450,7 @@ body{font-family:var(--ff);background:var(--bg);color:var(--cd);font-size:13px;l
 <div class="ctrl-btn-row" style="margin-left:auto"><button class="ctrl-btn" id="ranking-preset-g7">G7</button><button class="ctrl-btn" id="ranking-preset-brics">BRICS</button><button class="ctrl-btn" id="ranking-preset-clear">Clear</button></div>
 </div>
 <div class="map-ranking-controls" style="display:flex;align-items:center;gap:14px;padding:8px 20px;border-bottom:1px solid var(--cb)">
-<div class="opt-group" style="display:flex;align-items:center;gap:5px"><span class="opt-label" style="font-family:var(--fm);font-size:10px;font-weight:500;color:var(--cg);text-transform:uppercase;letter-spacing:.09em">Indicator</span><div style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--cb);overflow:hidden;height:22px"><span id="rank-ind-pc" data-rind="pc" style="font-size:10px;font-weight:600;padding:0 8px;height:100%;display:flex;align-items:center;cursor:pointer;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap;background:var(--warm);color:#fff">GDP pc</span><span id="rank-ind-total" data-rind="total" style="font-size:10px;font-weight:600;padding:0 8px;height:100%;display:flex;align-items:center;cursor:pointer;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap;background:transparent;color:var(--cg)">GDP total</span></div><span class="info-tip">i<span class="info-text below">GDP pc = per capita income (living standards). GDP total = country's overall economic size (GDP pc x population).</span></span></div>
+<div class="opt-group" style="display:flex;align-items:center;gap:5px"><span class="opt-label" style="font-family:var(--fm);font-size:10px;font-weight:500;color:var(--cg);text-transform:uppercase;letter-spacing:.09em">Indicator</span><div style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--cb);overflow:hidden;height:22px"><span id="rank-ind-pc" data-rind="pc" style="font-size:10px;font-weight:600;padding:0 8px;height:100%;display:flex;align-items:center;cursor:pointer;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap;background:var(--warm);color:var(--onwarm)">GDP pc</span><span id="rank-ind-total" data-rind="total" style="font-size:10px;font-weight:600;padding:0 8px;height:100%;display:flex;align-items:center;cursor:pointer;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap;background:transparent;color:var(--cg)">GDP total</span></div><span class="info-tip">i<span class="info-text below">GDP pc = per capita income (living standards). GDP total = country's overall economic size (GDP pc x population).</span></span></div>
 <div class="opt-group" style="display:flex;align-items:center;gap:5px"><span class="opt-label" style="font-family:var(--fm);font-size:10px;font-weight:500;color:var(--cg);text-transform:uppercase;letter-spacing:.09em">Show</span><select class="ctrl-select" id="rank-count" style="width:80px"><option value="20">Top 20</option><option value="30">Top 30</option><option value="50">Top 50</option><option value="0" selected>All</option></select></div>
 <div class="opt-group" style="display:flex;align-items:center;gap:5px"><span class="opt-label" style="font-family:var(--fm);font-size:10px;font-weight:500;color:var(--cg);text-transform:uppercase;letter-spacing:.09em">Filter</span><select class="ctrl-select" id="rank-filter" style="width:120px"><option value="all">All countries</option><option value="pop1m">Pop &gt; 1M</option><option value="pop10m">Pop &gt; 10M</option><option value="pop50m">Pop &gt; 50M</option></select></div>
 </div>
@@ -589,7 +620,7 @@ Contact: <a href="mailto:jinfama@ugr.es" style="color:var(--warm);text-decoratio
 </div>
 </div>
 </div>
-<footer class="app-footer"><div style="display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Based on Maddison Project Database 2023 (Bolt &amp; van Zanden) &middot; Web &amp; extended calculations: Juan Infante-Amate, University of Granada &middot; <a href="#" onclick="document.querySelector('[data-section=about]').click();return false;" style="color:var(--warm);text-decoration:none;border-bottom:1px dotted var(--warm)">More info</a></span></div><div style="display:flex;align-items:center;gap:12px;flex-shrink:0"><div id="data-filter-toggle" style="display:inline-flex;align-items:center;gap:0;cursor:pointer;user-select:none;border:1px solid var(--cb);overflow:hidden;height:24px" title="Toggle between full data (including estimates) and Maddison/WB original data only"><span id="data-filter-opt-full" style="font-size:10px;font-weight:600;padding:0 10px;height:100%;display:flex;align-items:center;background:var(--warm);color:#fff;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap">Full Data</span><span id="data-filter-opt-orig" style="font-size:10px;font-weight:600;padding:0 10px;height:100%;display:flex;align-items:center;background:transparent;color:var(--cg);transition:all .2s ease;letter-spacing:.3px;white-space:nowrap">Maddison/WB Original</span></div><div class="footer-actions"><button class="footer-btn" id="footer-link" title="Copy a link to this exact view (section, year, countries)">Link</button><button class="footer-btn" id="footer-csv" title="Download the selected series as CSV">CSV</button><button class="footer-btn" id="footer-png" title="Download the figure on screen as PNG">PNG</button><button class="footer-btn" id="footer-reset" title="Back to the initial view">Reset</button><button class="footer-btn" id="footer-fs">Fullscreen</button></div></div></footer>
+<footer class="app-footer"><div style="display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Based on Maddison Project Database 2023 (Bolt &amp; van Zanden) &middot; Web &amp; extended calculations: Juan Infante-Amate, University of Granada &middot; <a href="#" onclick="document.querySelector('[data-section=about]').click();return false;" style="color:var(--warm);text-decoration:none;border-bottom:1px dotted var(--warm)">More info</a></span></div><div style="display:flex;align-items:center;gap:12px;flex-shrink:0"><div id="data-filter-toggle" style="display:inline-flex;align-items:center;gap:0;cursor:pointer;user-select:none;border:1px solid var(--cb);overflow:hidden;height:24px" title="Toggle between full data (including estimates) and Maddison/WB original data only"><span id="data-filter-opt-full" style="font-size:10px;font-weight:600;padding:0 10px;height:100%;display:flex;align-items:center;background:var(--warm);color:var(--onwarm);transition:all .2s ease;letter-spacing:.3px;white-space:nowrap">Full Data</span><span id="data-filter-opt-orig" style="font-size:10px;font-weight:600;padding:0 10px;height:100%;display:flex;align-items:center;background:transparent;color:var(--cg);transition:all .2s ease;letter-spacing:.3px;white-space:nowrap">Maddison/WB Original</span></div><div class="footer-actions"><button class="footer-btn" id="footer-link" title="Copy a link to this exact view (section, year, countries)">Link</button><button class="footer-btn" id="footer-csv" title="Download the selected series as CSV">CSV</button><button class="footer-btn" id="footer-png" title="Download the figure on screen as PNG">PNG</button><button class="footer-btn" id="footer-reset" title="Back to the initial view">Reset</button><button class="footer-btn" id="footer-fs">Fullscreen</button></div></div></footer>
 </div>
 <!-- DATA WILL BE INSERTED HERE -->
 
@@ -982,6 +1013,19 @@ function ratioTicks(dom) {
 
 function fmtScaleMoney(v) { return v >= 1000 ? '$' + (v / 1000) + 'K' : '$' + v; }
 
+// Ticks for a log axis: 1, 2, 5 per decade inside the domain. d3's log
+// scale.ticks() hands back every 1..9 multiple of each decade when the domain
+// spans only two or three decades, and the trend chart printed $10K $9K $8K $7K
+// $6K $5K on top of one another.
+function logTicks125(dom) {
+    const lo = Math.min(dom[0], dom[1]), hi = Math.max(dom[0], dom[1]), out = [];
+    if (!(lo > 0) || !(hi > 0)) return [];
+    for (let k = Math.floor(Math.log10(lo)); k <= Math.ceil(Math.log10(hi)); k++) {
+        [1, 2, 5].forEach(m => { const v = m * Math.pow(10, k); if (v >= lo && v <= hi) out.push(v); });
+    }
+    return out;
+}
+
 // One description of a scale, read by BOTH the painter and the legend, so the
 // two cannot drift apart again the way the globe and its key had.
 function mapScale(mode) {
@@ -1294,6 +1338,8 @@ function isOriginalData(r, year) {
 
 // Ensure first/last year in tick array with minimum gap (removes too-close neighbors)
 function ensureEndTicks(ticks, first, last, minGap) {
+    // minGap is in years; callers with a pixel width pass 40px worth of years,
+    // so a regular tick never sits under the label of the first or last year.
     minGap = minGap || 15;
     let t = ticks.filter(v => v !== first && v !== last);
     // Remove ticks too close to first
@@ -2566,13 +2612,13 @@ function initMapSubTabs() {
 
     if (rankPcBtn) rankPcBtn.addEventListener('click', () => {
         rankIndicator = 'pc';
-        rankPcBtn.style.background = 'var(--warm)'; rankPcBtn.style.color = '#fff';
+        rankPcBtn.style.background = 'var(--warm)'; rankPcBtn.style.color = 'var(--onwarm)';
         rankTotalBtn.style.background = 'transparent'; rankTotalBtn.style.color = 'var(--cg)';
         if (currentMapView === 'ranking') renderMapRanking();
     });
     if (rankTotalBtn) rankTotalBtn.addEventListener('click', () => {
         rankIndicator = 'total';
-        rankTotalBtn.style.background = 'var(--warm)'; rankTotalBtn.style.color = '#fff';
+        rankTotalBtn.style.background = 'var(--warm)'; rankTotalBtn.style.color = 'var(--onwarm)';
         rankPcBtn.style.background = 'transparent'; rankPcBtn.style.color = 'var(--cg)';
         if (currentMapView === 'ranking') renderMapRanking();
     });
@@ -2784,9 +2830,15 @@ function renderMapRanking() {
 
     const maxDisplayRank = rankCount > 0 ? rankCount : maxRankSeen;
 
-    // Layout
-    const margin = {top: 24, right: 100, bottom: 30, left: 40};
-    const width = container.clientWidth || 800;
+    // Layout. The container carries 20px of side padding and clientWidth counts
+    // it, so the SVG used to run 40px past the content box (clipped by
+    // overflow:hidden, end labels with it). When the view is opened from the
+    // URL before #app is shown, clientWidth is 0: draw at a provisional width
+    // and let the ResizeObserver after this function redraw at the real one.
+    const _cs = getComputedStyle(container);
+    const _padX = (parseFloat(_cs.paddingLeft) || 0) + (parseFloat(_cs.paddingRight) || 0);
+    const width = container.clientWidth > 0 ? Math.max(240, container.clientWidth - _padX) : 800;
+    const margin = {top: 24, right: width < 560 ? 78 : 100, bottom: 30, left: 40};
     const height = Math.max(300, container.clientHeight - 4 || 500);
 
     svg.attr('width', width).attr('height', height);
@@ -2911,7 +2963,7 @@ function renderMapRanking() {
     }
 
     // Draw selected countries (highlighted)
-    const endLabels = [];
+    const endLabels = [], startLabels = [];
     selected.forEach((iso3, idx) => {
         const pts = countryPaths[iso3];
         if (!pts || pts.every(p => p[1] === null)) return;
@@ -2954,25 +3006,38 @@ function renderMapRanking() {
         // Start label (leftmost visible point)
         const first = pts.find(p => p[1] != null);
         if (first && last && first[0] !== last[0]) {
-            g.append('text')
-                .attr('x', x(first[0]) - 6)
-                .attr('y', y(first[1]) + 3.5)
-                .attr('text-anchor', 'end')
-                .attr('font-size', '9px')
-                .attr('fill', color)
-                .attr('font-family', 'var(--ff)')
-                .text('#' + first[1]);
+            startLabels.push({ rawY: y(first[1]), x: x(first[0]) - 6, color, text: '#' + first[1] });
         }
     });
 
-    // Collision avoidance for end labels
-    endLabels.sort((a, b) => a.rawY - b.rawY);
-    const minGap = 13;
-    for (let i = 1; i < endLabels.length; i++) {
-        if (endLabels[i].rawY - endLabels[i - 1].rawY < minGap) {
-            endLabels[i].rawY = endLabels[i - 1].rawY + minGap;
+    // Collision avoidance for the labels at both ends: sort by y, push each one
+    // below its neighbour, and if the stack runs past the plot push it back up.
+    // The start labels (#2, #6, #12 in 1750) used to be drawn on top of each other.
+    const spreadLabels = (labels, minGap) => {
+        labels.sort((a, b) => a.rawY - b.rawY);
+        for (let i = 1; i < labels.length; i++) {
+            if (labels[i].rawY - labels[i - 1].rawY < minGap) labels[i].rawY = labels[i - 1].rawY + minGap;
         }
-    }
+        const over = labels.length ? labels[labels.length - 1].rawY - (ch - 4) : 0;
+        if (over > 0) {
+            labels[labels.length - 1].rawY -= over;
+            for (let i = labels.length - 2; i >= 0; i--) {
+                if (labels[i + 1].rawY - labels[i].rawY < minGap) labels[i].rawY = labels[i + 1].rawY - minGap;
+            }
+        }
+    };
+    spreadLabels(endLabels, 13);
+    spreadLabels(startLabels, 11);
+    startLabels.forEach(label => {
+        g.append('text')
+            .attr('x', label.x)
+            .attr('y', label.rawY + 3.5)
+            .attr('text-anchor', 'end')
+            .attr('font-size', '9px')
+            .attr('fill', label.color)
+            .attr('font-family', 'var(--ff)')
+            .text(label.text);
+    });
     endLabels.forEach(label => {
         g.append('text')
             .attr('x', label.x)
@@ -2985,12 +3050,27 @@ function renderMapRanking() {
     });
 
     // Axes - ensure first and last year appear
-    const xTicks = ensureEndTicks(x.ticks(Math.min(10, cw / 80)), YEAR_MIN, _rankingTimelapseYear);
+    const xTicks = ensureEndTicks(x.ticks(Math.min(10, cw / 80)), YEAR_MIN, _rankingTimelapseYear, 40 * (_rankingTimelapseYear - YEAR_MIN) / cw);
     g.append('g').attr('class', 'axis').attr('transform', 'translate(0,' + ch + ')')
         .call(d3.axisBottom(x).tickValues(xTicks).tickFormat(d3.format('d')));
     g.append('g').attr('class', 'axis')
         .call(d3.axisLeft(y).ticks(Math.min(maxDisplayRank, 10)).tickFormat(function(d) { return '#' + d; }));
 }
+// The ranking has no resize handling of its own: once drawn at a stale width
+// (or at the provisional 800px while hidden) it stayed so. Redraw when the
+// container's width actually changes; a 0 width means the view is hidden.
+(function () {
+    const el = document.getElementById('map-ranking-container');
+    if (!el || !window.ResizeObserver) return;
+    let lastW = 0, t = null;
+    new ResizeObserver(() => {
+        const w = el.clientWidth;
+        if (!w || w === lastW) return;
+        lastW = w;
+        clearTimeout(t);
+        t = setTimeout(() => { if (el.clientWidth > 0 && el.querySelector('svg')) renderMapRanking(); }, 80);
+    }).observe(el);
+})();
 
 function renderMapTable() {
     const container = document.getElementById('map-table-container');
@@ -3406,15 +3486,15 @@ function renderEvolutionOptions(container) {
     <div class="opt-group">
       <span class="opt-label">Scale</span>
       <div style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--cb);overflow:hidden;height:22px">
-        <span data-scale="log" style="font-size:10px;font-weight:600;padding:0 8px;height:100%;display:flex;align-items:center;cursor:pointer;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap;${scale === 'log' ? 'background:var(--warm);color:#fff' : 'background:transparent;color:var(--cg)'}">Log</span>
-        <span data-scale="linear" style="font-size:10px;font-weight:600;padding:0 8px;height:100%;display:flex;align-items:center;cursor:pointer;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap;${scale !== 'log' ? 'background:var(--warm);color:#fff' : 'background:transparent;color:var(--cg)'}">Linear</span>
+        <span data-scale="log" style="font-size:10px;font-weight:600;padding:0 8px;height:100%;display:flex;align-items:center;cursor:pointer;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap;${scale === 'log' ? 'background:var(--warm);color:var(--onwarm)' : 'background:transparent;color:var(--cg)'}">Log</span>
+        <span data-scale="linear" style="font-size:10px;font-weight:600;padding:0 8px;height:100%;display:flex;align-items:center;cursor:pointer;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap;${scale !== 'log' ? 'background:var(--warm);color:var(--onwarm)' : 'background:transparent;color:var(--cg)'}">Linear</span>
       </div>
     </div>
     <div class="opt-group">
       <span class="opt-label">Indicator</span>
       <div style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--cb);overflow:hidden;height:22px">
-        <span data-indicator="pc" style="font-size:10px;font-weight:600;padding:0 8px;height:100%;display:flex;align-items:center;cursor:pointer;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap;${indicator === 'pc' ? 'background:var(--warm);color:#fff' : 'background:transparent;color:var(--cg)'}">GDP pc</span>
-        <span data-indicator="total" style="font-size:10px;font-weight:600;padding:0 8px;height:100%;display:flex;align-items:center;cursor:pointer;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap;${indicator !== 'pc' ? 'background:var(--warm);color:#fff' : 'background:transparent;color:var(--cg)'}">GDP total</span>
+        <span data-indicator="pc" style="font-size:10px;font-weight:600;padding:0 8px;height:100%;display:flex;align-items:center;cursor:pointer;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap;${indicator === 'pc' ? 'background:var(--warm);color:var(--onwarm)' : 'background:transparent;color:var(--cg)'}">GDP pc</span>
+        <span data-indicator="total" style="font-size:10px;font-weight:600;padding:0 8px;height:100%;display:flex;align-items:center;cursor:pointer;transition:all .2s ease;letter-spacing:.3px;white-space:nowrap;${indicator !== 'pc' ? 'background:var(--warm);color:var(--onwarm)' : 'background:transparent;color:var(--cg)'}">GDP total</span>
       </div>
     </div>
     <div class="opt-group">
@@ -3638,12 +3718,13 @@ function renderEvolutionChart() {
   const y = scaleType === 'log'
     ? d3.scaleLog().domain([Math.max(100, yMin * 0.8), yMax * 1.1]).range([chartHeight, 0]).clamp(true)
     : d3.scaleLinear().domain([0, yMax * 1.1]).range([chartHeight, 0]);
+  const yTickVals = scaleType === 'log' ? logTicks125(y.domain()) : y.ticks(6);
 
   // Grid lines
   g.append('g')
     .attr('class', 'grid')
     .selectAll('line')
-    .data(y.ticks(6))
+    .data(yTickVals)
     .join('line')
     .attr('x1', 0)
     .attr('x2', chartWidth)
@@ -3653,7 +3734,7 @@ function renderEvolutionChart() {
     .attr('stroke-dasharray', '2,2');
 
   // Axes
-  const xTicks = ensureEndTicks(x.ticks(width < 600 ? 5 : 8), yearRange[0], yearRange[1]);
+  const xTicks = ensureEndTicks(x.ticks(width < 600 ? 5 : 8), yearRange[0], yearRange[1], 40 * (yearRange[1] - yearRange[0]) / chartWidth);
   const xAxis = d3.axisBottom(x).tickValues(xTicks).tickFormat(d3.format('d'));
 
   g.append('g')
@@ -3662,7 +3743,6 @@ function renderEvolutionChart() {
     .selectAll('text')
     .style('font-size', '12px');
 
-  const yTickCount = scaleType === 'log' ? 4 : 6;
   const yFmt = d => {
     if (indicator === 'total') {
       if (d >= 1e12) return '$' + (d / 1e12).toFixed(0) + 'T';
@@ -3675,7 +3755,7 @@ function renderEvolutionChart() {
       return '$' + d.toFixed(0);
     }
   };
-  const yAxis = d3.axisLeft(y).ticks(yTickCount).tickFormat(yFmt);
+  const yAxis = d3.axisLeft(y).tickValues(yTickVals).tickFormat(yFmt);
 
   g.append('g')
     .call(yAxis)
@@ -4242,7 +4322,7 @@ function renderConvergenceChart() {
   }
 
   // Axes
-  const xTicksConv = ensureEndTicks(x.ticks(width < 600 ? 5 : 8), yearRange[0], yearRange[1]);
+  const xTicksConv = ensureEndTicks(x.ticks(width < 600 ? 5 : 8), yearRange[0], yearRange[1], 40 * (yearRange[1] - yearRange[0]) / chartWidth);
   const xAxis = d3.axisBottom(x).tickValues(xTicksConv).tickFormat(d3.format('d'));
 
   g.append('g')
@@ -4662,11 +4742,11 @@ function initFooter() {
     function updateFilterToggleUI(on) {
         if (filterOptFull) {
             filterOptFull.style.background = on ? 'transparent' : 'var(--warm)';
-            filterOptFull.style.color = on ? 'var(--cg)' : '#fff';
+            filterOptFull.style.color = on ? 'var(--cg)' : 'var(--onwarm)';
         }
         if (filterOptOrig) {
             filterOptOrig.style.background = on ? 'var(--warm)' : 'transparent';
-            filterOptOrig.style.color = on ? '#fff' : 'var(--cg)';
+            filterOptOrig.style.color = on ? 'var(--onwarm)' : 'var(--cg)';
         }
     }
 

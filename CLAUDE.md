@@ -8,10 +8,13 @@ Destino: `gdp-history.github.io`
 
 ## Estructura
 ```
-index.html              ← PORTADA V6 (8-IX-2026, ~52 KB): tejido de 8 regiones +
+index.html              ← PORTADA V7 (8-IX-2026 noche, ~45 KB): tejido de 8 regiones +
                           mapa mundial por país, enlazados en tiempo (barra de
-                          tiempo) y espacio. Es la entrada. Contrato:
-                          06_dev/docs/visores_2026-09/PORTADAS_V6_BRIEF.md
+                          tiempo) y espacio. Sin textos literarios ni panel de
+                          leyenda (V7): clave del mapa en una línea, spread bajo
+                          el año. Es la entrada. Contrato:
+                          06_dev/docs/visores_2026-09/PORTADAS_V7_BRIEF.md
+                          (manda sobre PORTADAS_V6_BRIEF.md)
 visor.html              ← LA APLICACIÓN (~1,1 MB): CSS, JS y datos, todo inline.
                           No pide nada de css/, js/ ni data/ (comprobado con
                           Playwright el 5-IX-2026; el .gitignore los excluye).
@@ -47,14 +50,35 @@ transform_hdi.py        ← NO DESPLEGAR. Script Python
 > ("The weave unravels"). Cualquier cambio estético del visor debe seguir
 > esa portada; no inventar una paleta nueva.
 
-La portada está tejida sobre **tina de índigo** (fondo oscuro). El visor lee
-los mismos tintes **sobre el lino crudo** (fondo claro), porque el mapa, el
-coroplético y las series se diseñaron para papel claro. Es la misma tela,
-del derecho y del revés.
+> **Regla V7 (2026-09-08, noche): la paleta del interior es la de la portada.**
+> Petición de Juan: «la estética de dentro deberían ajustarla a esto». Desde
+> esta fecha el **cromo** del visor (cabecera, pestañas, barras de opciones,
+> líneas de tiempo, pie, tarjeta de país, pantalla de carga) va en la **tina**
+> de `index.html` (`--vat #101724`, `--vat2`, `--vat3`) con texto **lino**
+> (`--linen`, `--linen2`), gris `--muted`, filetes `--hair/--hair2` y acento
+> **azafrán** (`--saffron #EBB44F`; hover madder `#E2664A`). Las **láminas**
+> (mapa, globo, gráficas, tabla, About) siguen en papel lino, porque las rampas
+> del mapa, la trama de «sin dato» y los grises de las gráficas se midieron
+> sobre ese papel (ver sección siguiente): papel sobre tina, como la lámina de
+> la portada.
+>
+> **Mecanismo** (bloque `<style>` de `visor.html`): los tokens de trabajo
+> `--bg --bgl --cb --cd --cg --cl --warm` valen **papel en `:root`** (valores
+> literales: `figureToImage`/exportación PNG y globe.gl los leen de ahí con
+> `getPropertyValue`), y la regla `CHROME` los **voltea** a la tina dentro de
+> `.app-header .app-footer .loading-screen .timeline-bar .map-subtab-bar
+> .analysis-top-bar .chart-options-bar .map-ranking-controls
+> #map-view-ranking>div:first-child .map-selected-bar .country-profile`, de modo
+> que cada `var(--cg)` inline dentro de una barra oscura se recolorea solo.
+> `.profile-chart-section` los devuelve a papel dentro de la tarjeta. `--onwarm`
+> es el color del texto sobre un bloque `--warm` (blanco sobre madder tinta en
+> papel, tina sobre azafrán en cromo): úsalo siempre en lugar de `#fff`. Si
+> añades una barra nueva, añádela a la lista CHROME; si añades un lienzo dentro
+> de un contenedor oscuro, copia la regla de `.profile-chart-section`.
 
-Tokens de cromo en `:root` de `visor.html` (bloque `<style>` inline). La
-portada `index.html` tiene los suyos, con los mismos tintes leídos sobre la
-tina oscura:
+Tokens de papel (los que leen las láminas) en `:root` de `visor.html`. La
+portada `index.html` tiene los de la tina, y `visor.html` los copia con los
+mismos nombres (`--vat`, `--linen`, `--saffron`…):
 
 | token | valor | tinte de la portada |
 |---|---|---|
